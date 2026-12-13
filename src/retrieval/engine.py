@@ -262,7 +262,8 @@ class StandardMatchEngine:
         results: list[dict] = []
         for idx in order:
             score = float(composite[idx])
-            if score < 0.01:
+            # Stricter threshold to avoid matching random items for short/generic queries
+            if score < 0.05:
                 continue
 
             row = working_df.iloc[idx]
@@ -388,7 +389,32 @@ class StandardMatchEngine:
             for c in df.columns
             if c != "_combined"
         ]
-        return df[cols].to_dict(orient="records")
+        records = df[cols].to_dict(orient="records")
+        # Convert numpy types to native Python
+        for rec in records:
+            for k, v in rec.items():
+                if isinstance(v, (np.bool_,)):
+                    rec[k] = bool(v)
+                elif isinstance(v, (np.integer,)):
+                    rec[k] = int(v)
+                elif isinstance(v, (np.floating,)):
+                    rec[k] = float(v)
+        return records
+
+    @staticmethod
+    def _to_native(val):
+        """Convert numpy/pandas types to native Python for JSON serialization."""
+        if isinstance(val, (np.bool_,)):
+            return bool(val)
+        if isinstance(val, (np.integer,)):
+            return int(val)
+        if isinstance(val, (np.floating,)):
+            return float(val)
+        if isinstance(val, (np.ndarray,)):
+            return val.tolist()
+        if hasattr(val, 'item'):
+            return val.item()
+        return val
 
     def get_standard(self, is_number: str) -> Optional[dict]:
         """Get details for a single standard."""
@@ -401,7 +427,7 @@ class StandardMatchEngine:
 
         row = match.iloc[0]
         cols = [c for c in self.df.columns if c != "_combined"]
-        result = {c: row[c] for c in cols}
+        result = {c: self._to_native(row[c]) for c in cols}
 
         # Find related standards (same category, top 5)
         related = self.df[

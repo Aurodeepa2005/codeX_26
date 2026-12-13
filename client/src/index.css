@@ -1,0 +1,101 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ============================================================
+   StandardMatch AI — Global Styles
+   Theme: Mass Audience Light Theme (Cream, Beige, Olive)
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Creamy & Beige Backgrounds */
+  --bg-primary: #FAF8F5; 
+  --bg-secondary: #F2EFE9;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #FDFCFB;
+  --bg-input: #FFFFFF;
+  --bg-modal: rgba(250, 248, 245, 0.85);
+  
+  /* Text Colors (Dark Olive/Charcoal for readability) */
+  --text-primary: #2C352D;
+  --text-secondary: #526054;
+  --text-muted: #7B8A7D;
+  --text-white: #FFFFFF;
+  --text-inverse: #FFFFFF; /* Text on dark buttons */
+
+  /* Accents (Earthy Indian tones) */
+  --accent-saffron: #D36C44; 
+  --accent-green: #5B7A56; 
+  --accent-blue: #4A6346; /* Replaced bright blue with deep olive */
+  --accent-indigo: #9A7B58; /* Warm earthy accent */
+  
+  /* Gradients */
+  --grad-primary: linear-gradient(135deg, #D36C44 0%, #9A7B58 50%, #5B7A56 100%);
+  --grad-saffron: linear-gradient(135deg, #D36C44 0%, #BA532E 100%);
+  --grad-blue: linear-gradient(135deg, #6B8E63 0%, #4A6346 100%); /* Olive gradient for primary buttons */
+  --grad-green: linear-gradient(135deg, #7C9F74 0%, #5B7A56 100%);
+  
+  /* Status Colors */
+  --status-active: #4A7C59;
+  --status-revised: #D38B44;
+  --status-withdrawn: #C25953;
+  --status-review: #856C56;
+  
+  /* Borders and Shadows for Light Theme */
+  --glass-border: rgba(91, 122, 86, 0.15);
+  --glass-border-hover: rgba(91, 122, 86, 0.3);
+  --glass-shadow: 0 12px 36px rgba(44, 53, 45, 0.08);
+  --glass-shadow-sm: 0 4px 12px rgba(44, 53, 45, 0.05);
+  
+  /* Structure */
+  --max-width: 1280px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(91, 122, 86, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(211, 108, 68, 0.05) 0%, transparent 50%);
+}
+
+h1,h2,h3,h4,h5,h6 { font-family: 'Outfit','Inter',sans-serif; font-weight: 700; color: var(--text-primary); }
+
+::selection { background: rgba(91, 122, 86, 0.2); color: var(--text-primary); }
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-secondary); }
+::-webkit-scrollbar-thumb { background: rgba(44, 53, 45, 0.2); border-radius: 50px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(44, 53, 45, 0.3); }
+/* Focus & Reset */
+button { outline: none; }
+*:focus-visible {
+  outline: 2px solid rgba(91, 122, 86, 0.5);
+  outline-offset: 2px;
+}
+button:active {
+  transform: translateY(0); /* Removed scale down which causes blinking */
+}
+.gradient-text {
+  background: var(--grad-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.mono { font-family: 'JetBrains Mono', monospace; font-size: 0.88em; }
+
+/* Tricolor */
+.tricolor-bar { display: flex; height: 5px; width: 100%; position: fixed; top: 0; left: 0; z-index: 1000; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.tricolor-bar > div:nth-child(1) { flex:1; background: #FF9933; }
+.tricolor-bar > div:nth-child(2) { flex:1; background: #FFFFFF; }
+.tricolor-bar > div:nth-child(3) { flex:1; background: #138808; }

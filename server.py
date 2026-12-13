@@ -53,13 +53,17 @@ engine = StandardMatchEngine(DATA_PATH)
 # FastAPI app
 # ---------------------------------------------------------------------------
 app = FastAPI(
-    title="StandardMatch AI",
+    title="NAMOMANAK Engine API",
     description=(
-        "AI-Powered Recommendation Engine for Identifying Applicable "
-        "Indian Standards (IS) for Procurement Specifications"
+        "National Standards & Conformance Gateway — Intelligent Recommendation "
+        "Engine for Indian Standards (IS) and Public Procurement Specifications"
     ),
-    version="1.0.0",
+    version="2.0.0",
 )
+
+import webbrowser
+import threading
+import time
 
 app.add_middleware(
     CORSMiddleware,
@@ -68,11 +72,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Serve static files (CSS, JS, images)
-STATIC_DIR.mkdir(parents=True, exist_ok=True)
-(STATIC_DIR / "css").mkdir(parents=True, exist_ok=True)
-(STATIC_DIR / "js").mkdir(parents=True, exist_ok=True)
-app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+@app.on_event("startup")
+def open_browser():
+    def open_url():
+        time.sleep(1) # wait for server to bind
+        webbrowser.open("http://localhost:8000")
+    threading.Thread(target=open_url, daemon=True).start()
+
 
 
 # ---------------------------------------------------------------------------
@@ -89,15 +95,6 @@ class TenderRequest(BaseModel):
     top_k_per_item: int = Field(3, ge=1, le=10, description="Results per item")
 
 
-# ---------------------------------------------------------------------------
-# Routes — Frontend
-# ---------------------------------------------------------------------------
-@app.get("/", response_class=HTMLResponse)
-async def serve_frontend():
-    index_file = STATIC_DIR / "index.html"
-    if index_file.exists():
-        return FileResponse(str(index_file), media_type="text/html")
-    return HTMLResponse("<h1>StandardMatch AI — Frontend not found</h1>")
 
 
 # ---------------------------------------------------------------------------
@@ -166,6 +163,17 @@ async def reload_data():
     engine.reload()
     return {"status": "ok", "total_standards": len(engine.df)}
 
+
+# ---------------------------------------------------------------------------
+# Serve Frontend SPA (Catch-all)
+# ---------------------------------------------------------------------------
+react_build_dir = STATIC_DIR / "react-build"
+if react_build_dir.exists():
+    app.mount("/", StaticFiles(directory=str(react_build_dir), html=True), name="frontend")
+else:
+    @app.get("/")
+    async def serve_frontend_not_found():
+        return HTMLResponse("<h1>Frontend not built. Please run npm run build in client/</h1>")
 
 # ---------------------------------------------------------------------------
 # Entrypoint

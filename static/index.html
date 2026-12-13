@@ -12,6 +12,9 @@
     <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
+    <!-- ====== ANIMATED BG PARTICLES ====== -->
+    <div class="bg-particles" id="bg-particles"></div>
+
     <!-- ====== TRICOLOR TOP BAR ====== -->
     <div class="tricolor-bar">
         <div class="tricolor-saffron"></div>
@@ -38,21 +41,25 @@
             <nav class="header-nav" id="main-nav">
                 <button class="nav-btn active" data-tab="search" id="nav-search">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    Search
+                    <span class="nav-label">Search</span>
                 </button>
                 <button class="nav-btn" data-tab="tender" id="nav-tender">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                    Tender Analysis
+                    <span class="nav-label">Tender Analysis</span>
                 </button>
                 <button class="nav-btn" data-tab="browse" id="nav-browse">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                    Browse
+                    <span class="nav-label">Browse</span>
                 </button>
                 <button class="nav-btn" data-tab="dashboard" id="nav-dashboard">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
-                    Dashboard
+                    <span class="nav-label">Dashboard</span>
                 </button>
             </nav>
+            <!-- Mobile menu toggle -->
+            <button class="mobile-menu-btn" id="mobile-menu-btn" onclick="toggleMobileNav()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
         </div>
     </header>
 
@@ -62,7 +69,10 @@
         <!-- ===== SEARCH TAB ===== -->
         <section class="tab-panel active" id="panel-search">
             <div class="hero-section">
-                <div class="hero-badge">SIH 2026 • AI-Powered • BIS Standards</div>
+                <div class="hero-badge">
+                    <span class="badge-pulse"></span>
+                    SIH 2026 • AI-Powered • BIS Standards
+                </div>
                 <h2 class="hero-title">Find the Right <span class="gradient-text">Indian Standard</span></h2>
                 <p class="hero-subtitle">Enter a procurement specification or describe your requirement. Our AI engine identifies the most applicable BIS standards with confidence scores and scope evidence.</p>
 
@@ -82,6 +92,30 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Feature cards -->
+                <div class="feature-cards" id="feature-cards">
+                    <div class="feature-card">
+                        <div class="feature-icon">🔍</div>
+                        <h3>Smart Search</h3>
+                        <p>TF-IDF + keyword hybrid matching for accurate standard identification</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📄</div>
+                        <h3>Tender Analysis</h3>
+                        <p>Paste entire tender documents for bulk line-item standard mapping</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">⚠️</div>
+                        <h3>QCO Flagging</h3>
+                        <p>Automatic identification of mandatory Quality Control Order standards</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <h3>Confidence Score</h3>
+                        <p>Every recommendation comes with a transparent relevance score</p>
+                    </div>
+                </div>
             </div>
 
             <!-- Search Results -->
@@ -93,6 +127,10 @@
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                             Export CSV
                         </button>
+                        <button class="action-btn" onclick="clearSearch()" id="clear-search-btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            Clear
+                        </button>
                     </div>
                 </div>
                 <div class="results-grid" id="results-grid">
@@ -103,7 +141,11 @@
             <!-- Loading -->
             <div class="loading-area" id="loading-search" style="display:none;">
                 <div class="loader">
-                    <div class="loader-ring"></div>
+                    <div class="loader-spinner">
+                        <div class="spinner-ring"></div>
+                        <div class="spinner-ring"></div>
+                        <div class="spinner-ring"></div>
+                    </div>
                     <p>Analyzing specifications...</p>
                 </div>
             </div>
@@ -123,16 +165,25 @@
                 <div class="tender-input-area">
                     <div class="textarea-header">
                         <label for="tender-textarea">Tender Text / BoQ</label>
-                        <button class="text-btn" onclick="loadSampleTender()" id="load-sample-btn">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                            Load Sample
+                        <div class="textarea-actions">
+                            <button class="text-btn" onclick="clearTender()" id="clear-tender-btn">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                                Clear
+                            </button>
+                            <button class="text-btn text-btn-green" onclick="loadSampleTender()" id="load-sample-btn">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                                Load Sample
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="tender-textarea" class="tender-textarea" rows="12" placeholder="Paste tender specification text here...&#10;&#10;Example:&#10;1. Supply of GI pipes (medium class) 50mm — 2500 Rmt.&#10;2. Supply of HDPE pipes PE-100, PN 6, 110mm OD — 5000 Rmt.&#10;3. Rubber sealing rings for pipe joints — 500 Nos."></textarea>
+                    <div class="tender-btn-row">
+                        <div class="char-count" id="tender-char-count">0 characters</div>
+                        <button class="primary-btn" onclick="analyzeTender()" id="analyze-btn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                            Analyze Tender
                         </button>
                     </div>
-                    <textarea id="tender-textarea" class="tender-textarea" rows="14" placeholder="Paste tender specification text here...&#10;&#10;Example:&#10;1. Supply of GI pipes (medium class) 50mm — 2500 Rmt.&#10;2. Supply of HDPE pipes PE-100, PN 6, 110mm OD — 5000 Rmt.&#10;3. Rubber sealing rings for pipe joints — 500 Nos."></textarea>
-                    <button class="primary-btn" onclick="analyzeTender()" id="analyze-btn">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                        Analyze Tender
-                    </button>
                 </div>
 
                 <!-- Tender Results -->
@@ -144,7 +195,11 @@
 
             <div class="loading-area" id="loading-tender" style="display:none;">
                 <div class="loader">
-                    <div class="loader-ring"></div>
+                    <div class="loader-spinner">
+                        <div class="spinner-ring"></div>
+                        <div class="spinner-ring"></div>
+                        <div class="spinner-ring"></div>
+                    </div>
                     <p>Analyzing tender document...</p>
                 </div>
             </div>
@@ -163,7 +218,8 @@
             <div class="browse-controls">
                 <div class="browse-search">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input type="text" id="browse-search-input" class="browse-search-input" placeholder="Filter by IS number, title, or keyword..." oninput="filterBrowse()">
+                    <input type="text" id="browse-search-input" class="browse-search-input" placeholder="Filter by IS number, title, or keyword..." oninput="debouncedFilterBrowse()">
+                    <span class="browse-count" id="browse-count"></span>
                 </div>
                 <div class="category-pills" id="category-pills">
                     <button class="cat-pill active" data-cat="all" onclick="filterCategory('all', this)">All</button>
@@ -219,28 +275,40 @@
 
             <div class="dashboard-grid">
                 <div class="dash-card">
-                    <h3 class="dash-card-title">Category Distribution</h3>
+                    <h3 class="dash-card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                        Category Distribution
+                    </h3>
                     <div class="dash-card-body" id="dash-categories">
                         <!-- Populated by JS -->
                     </div>
                 </div>
                 <div class="dash-card">
-                    <h3 class="dash-card-title">Status Distribution</h3>
+                    <h3 class="dash-card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        Status Distribution
+                    </h3>
                     <div class="dash-card-body" id="dash-status">
                         <!-- Populated by JS -->
                     </div>
                 </div>
                 <div class="dash-card">
-                    <h3 class="dash-card-title">System Information</h3>
+                    <h3 class="dash-card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        System Information
+                    </h3>
                     <div class="dash-card-body" id="dash-system">
                         <div class="system-row"><span>Engine</span><span class="mono">TF-IDF + Keyword Hybrid</span></div>
-                        <div class="system-row"><span>Data Source</span><span class="mono">BIS Portal (standardsbis.bsbedge.com)</span></div>
+                        <div class="system-row"><span>Data Source</span><span class="mono">BIS Portal</span></div>
                         <div class="system-row"><span>API</span><span class="mono">FastAPI v1.0</span></div>
                         <div class="system-row"><span>Version</span><span class="mono">1.0.0 (SIH 2026)</span></div>
                     </div>
                 </div>
                 <div class="dash-card">
-                    <h3 class="dash-card-title">QCO Mandatory Standards</h3>
+                    <h3 class="dash-card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636-2.87L13.637 3.59a1.914 1.914 0 0 0-3.274 0z"/></svg>
+                        QCO Mandatory Standards
+                    </h3>
                     <div class="dash-card-body" id="dash-qco">
                         <!-- Populated by JS -->
                     </div>
@@ -253,7 +321,7 @@
     <!-- ====== STANDARD DETAIL MODAL ====== -->
     <div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
         <div class="modal" onclick="event.stopPropagation()">
-            <button class="modal-close" onclick="closeModal()" id="modal-close-btn">
+            <button class="modal-close" onclick="closeModal()" id="modal-close-btn" title="Close (Esc)">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
             <div class="modal-body" id="modal-body">
@@ -261,6 +329,14 @@
             </div>
         </div>
     </div>
+
+    <!-- ====== TOAST NOTIFICATIONS ====== -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- ====== SCROLL TO TOP ====== -->
+    <button class="scroll-top-btn" id="scroll-top-btn" onclick="scrollToTop()" title="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 15l-6-6-6 6"/></svg>
+    </button>
 
     <!-- ====== FOOTER ====== -->
     <footer class="app-footer">
