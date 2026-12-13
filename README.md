@@ -1,14 +1,13 @@
-# StandardMatch AI
+# NamoManak
 
 **An AI-Powered Recommendation Engine for Identifying Applicable Indian Standards (IS) for Procurement Specifications**
 
-_Smart India Hackathon 2026 Project_
 
 ---
 
 ## What It Does
 
-StandardMatch AI takes a natural-language procurement description such as:
+NamoManak takes a natural-language procurement description such as:
 
 > "GI pipes for rural drinking water supply, medium class"
 
@@ -18,25 +17,25 @@ and recommends the most applicable Bureau of Indian Standards (IS) documents —
 
 ## Architecture (10-Phase Build Plan)
 
-| Phase | Component                                        | Status         |
-| ----- | ------------------------------------------------ | -------------- |
-| 1     | BIS Data Collection & Processing Pipeline        | ✅ In Progress |
-| 2     | Semantic Retrieval (sentence embeddings + FAISS) | ⏳ Pending     |
-| 3     | BM25 Keyword Retrieval                           | ⏳ Pending     |
-| 4     | Hybrid Retrieval                                 | ⏳ Pending     |
-| 5     | Cross-Encoder Re-ranking                         | ⏳ Pending     |
-| 6     | Standard Lifecycle / Supersession Logic          | ⏳ Pending     |
-| 7     | QCO Integration                                  | ⏳ Pending     |
-| 8     | FastAPI Backend                                  | ⏳ Pending     |
-| 9     | Frontend / UI                                    | ⏳ Pending     |
-| 10    | Evaluation & Demo                                | ⏳ Pending     |
+| Phase | Component |
+| ----- | ----------------------------------------------- |
+| 1 | BIS Data Collection & Processing Pipeline |
+| 2 | Semantic Retrieval (Sentence Embeddings + FAISS) |
+| 3 | BM25 Keyword Retrieval |
+| 4 | Hybrid Retrieval |
+| 5 | Cross-Encoder Re-ranking |
+| 6 | Standard Lifecycle / Supersession Logic |
+| 7 | QCO Integration |
+| 8 | FastAPI Backend |
+| 9 | Frontend / UI |
+| 10 | Evaluation & Demo |
 
 ---
 
 ## Project Structure
 
-```
-standardmatch-ai/
+```text
+namomanak/
 ├── docs/                          # Project blueprint PDF
 ├── data/
 │   ├── raw/                       # Original scraped/downloaded data (not committed)
@@ -65,8 +64,8 @@ standardmatch-ai/
 ├── indexes/                       # FAISS/BM25 indexes (not committed)
 │   ├── faiss/
 │   └── bm25/
-├── backend/                       # FastAPI application (Phase 8)
-├── frontend/                      # Web UI (Phase 9)
+├── backend/                       # FastAPI application
+├── frontend/                      # Web UI
 ├── tests/                         # Unit & integration tests
 ├── requirements.txt
 ├── .env.example
@@ -81,10 +80,12 @@ standardmatch-ai/
 
 ```bash
 git clone <repo-url>
-cd standardmatch-ai
+cd namomanak
 python -m venv venv
+
 # Windows:
 venv\Scripts\activate
+
 # Linux/Mac:
 source venv/bin/activate
 ```
@@ -126,10 +127,10 @@ Output files:
 
 ## Data Sources
 
-| Source                                                   | Type                               | Usage                             |
-| -------------------------------------------------------- | ---------------------------------- | --------------------------------- |
+| Source | Type | Usage |
+| ------ | ---- | ----- |
 | [BIS Standards Portal](https://standardsbis.bsbedge.com) | Web scraping (public search pages) | IS metadata, title, status, scope |
-| [bis.gov.in](https://www.bis.gov.in)                     | Official website                   | QCO information, lifecycle status |
+| [bis.gov.in](https://www.bis.gov.in) | Official website | QCO information, lifecycle status |
 
 **Important:** Only publicly visible metadata is collected. Full PDF content is not downloaded. All IS numbers are real and traceable to official BIS sources.
 
@@ -137,30 +138,30 @@ Output files:
 
 ## Data Fields
 
-| Field                 | Required | Description                           |
-| --------------------- | -------- | ------------------------------------- |
-| `is_number`           | ✅       | Standard number (e.g., `IS:1239`)     |
-| `title`               | ✅       | Full title of the standard            |
-| `scope`               | ✅       | Scope/abstract (used for AI matching) |
-| `category`            | ✅       | Procurement category                  |
-| `status`              | ✅       | Active / Revised / Withdrawn          |
-| `source_url`          | ✅       | URL of source page                    |
-| `year`                | Optional | Year of publication                   |
-| `ics_code`            | Optional | ICS classification code               |
-| `technical_committee` | Optional | BIS technical committee               |
-| `superseded_by`       | Optional | IS number that supersedes this one    |
-| `supersedes`          | Optional | IS number this one supersedes         |
-| `collected_at`        | ✅       | ISO 8601 timestamp of collection      |
+| Field | Required | Description |
+| ----- | -------- | ----------- |
+| `is_number` | Yes | Standard number (e.g., `IS:1239`) |
+| `title` | Yes | Full title of the standard |
+| `scope` | Yes | Scope/abstract (used for AI matching) |
+| `category` | Yes | Procurement category |
+| `status` | Yes | Active / Revised / Withdrawn |
+| `source_url` | Yes | URL of source page |
+| `year` | Optional | Year of publication |
+| `ics_code` | Optional | ICS classification code |
+| `technical_committee` | Optional | BIS technical committee |
+| `superseded_by` | Optional | IS number that supersedes this one |
+| `supersedes` | Optional | IS number this one supersedes |
+| `collected_at` | Yes | ISO 8601 timestamp of collection |
 
 ---
 
 ## Evaluation Metrics (Phase 10)
 
-- Precision@3 — top 3 results correct
-- Recall@5 — correct standard in top 5
-- Response latency (< 2 seconds target)
-- Currency accuracy — correct lifecycle status
-- Category coverage
+- **Precision@3** — Top 3 results are correct.
+- **Recall@5** — Correct standard appears in the top 5 results.
+- **Response Latency** — Target response time below 2 seconds.
+- **Currency Accuracy** — Correct lifecycle status identification.
+- **Category Coverage** — Coverage across different procurement categories.
 
 ---
 
